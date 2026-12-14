@@ -1,190 +1,128 @@
 'use client'
 
-import { useId, useState } from 'react'
-import { type Metadata } from 'next'
-import Link from 'next/link'
+import { useState, useEffect, type FormEvent } from 'react'
+import { services } from '@/lib/services'
+import { Arrow } from './Brand'
 
-import { Border } from './Border'
-import { Button } from './Button'
-import { Container } from './Container'
-import { FadeIn } from './FadeIn'
-import { Offices } from './Offices'
-import { PageIntro } from './PageIntro'
-import { SocialMedia } from './SocialMedia'
-
-const ContactForm = () => {
-  const [data, setData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    phone: '',
-    message: '',
-    budget: '',
-  })
-
-  const [submitted, setSubmitted] = useState(false)
-  const [error, setError] = useState('')
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+const preview = process.env.NEXT_PUBLIC_PREVIEW_ONLY === 'true'
+export default function ContactForm() {
+  const [topic, setTopic] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>(
+    'idle',
+  )
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('service')
+    setTopic(services.find((s) => s.slug === requested)?.slug ?? '')
+  }, [])
+  const service = services.find((s) => s.slug === topic)
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-
-    if (
-      data.name === '' ||
-      (data.email === '' && data.phone === '') ||
-      data.message === '' ||
-      data.budget === ''
-    ) {
-      setError('Please fill out name, email or phone, message, and budget.')
-      return
-    }
-
-    const res = await fetch('/api/form', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    })
-
-    if (res.ok) {
-      console.log('Form submitted successfully')
-      setError('')
-      setSubmitted(true)
-    } else {
-      console.error('Form submission failed')
-      setError('Form submission failed, please try again later.')
+    if (preview || status === 'sending') return
+    const form = new FormData(e.currentTarget)
+    setStatus('sending')
+    try {
+      const result = await fetch('/api/form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...Object.fromEntries(form),
+          message:
+            (service?.title ?? 'General inquiry') + '\n' + form.get('message'),
+        }),
+      })
+      setStatus(result.ok ? 'sent' : 'error')
+    } catch {
+      setStatus('error')
     }
   }
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-  }
-
+  if (status === 'sent')
+    return (
+      <div className="inquiry" role="status">
+        <h2 className="text-2xl font-semibold">Thanks for getting in touch.</h2>
+        <p className="mt-3">
+          We received your project details and will follow up soon.
+        </p>
+      </div>
+    )
   return (
-    <FadeIn className="lg:order-last">
-      <form onSubmit={handleSubmit}>
-        <h2 className="font-display text-base font-semibold text-neutral-950">
-          Work inquiries
-        </h2>
-        <div className="isolate mt-6 -space-y-px rounded-2xl bg-white/50">
-          <TextInput
-            label="Name"
-            name="name"
-            autoComplete="name"
-            onChange={handleChange}
-          />
-          <TextInput
-            label="Email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            onChange={handleChange}
-          />
-          <TextInput
-            label="Company"
-            name="company"
-            autoComplete="organization"
-            onChange={handleChange}
-          />
-          <TextInput
-            label="Phone"
-            type="tel"
-            name="phone"
-            autoComplete="tel"
-            onChange={handleChange}
-          />
-          <TextInput label="Message" name="message" onChange={handleChange} />
-          <div className="border border-neutral-300 px-6 py-8 first:rounded-t-2xl last:rounded-b-2xl">
-            <fieldset>
-              <legend className="text-base/6 text-neutral-500">Budget</legend>
-              <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2">
-                <RadioInput
-                  label="$25K – $50K"
-                  name="budget"
-                  value="25k-50k"
-                  onChange={handleChange}
-                />
-                <RadioInput
-                  label="$50K – $100K"
-                  name="budget"
-                  value="50k-100k"
-                  onChange={handleChange}
-                />
-                <RadioInput
-                  label="$100K – $150K"
-                  name="budget"
-                  value="100k-150k"
-                  onChange={handleChange}
-                />
-                <RadioInput
-                  label="More than $150K"
-                  name="budget"
-                  value="150k+"
-                  onChange={handleChange}
-                />
-              </div>
-            </fieldset>
-          </div>
-        </div>
-        {submitted && (
-          <p className="mt-6 text-neutral-950">
-            Thank you for your submission!
-          </p>
-        )}
-        {!submitted && (
-          <Button type="submit" className="mt-10">
-            Let’s work together
-          </Button>
-        )}
-        {error != '' && <p className="mt-6 text-red-600">{error}</p>}
-      </form>
-    </FadeIn>
-  )
-}
-
-function TextInput({
-  label,
-  ...props
-}: React.ComponentPropsWithoutRef<'input'> & { label: string }) {
-  let id = useId()
-
-  return (
-    <div className="group relative z-0 transition-all focus-within:z-10">
-      <input
-        type="text"
-        id={id}
-        {...props}
-        placeholder=" "
-        className="peer block w-full border border-neutral-300 bg-transparent px-6 pb-4 pt-12 text-base/6 text-neutral-950 ring-4 ring-transparent transition focus:border-neutral-950 focus:outline-none focus:ring-neutral-950/5 group-first:rounded-t-2xl group-last:rounded-b-2xl"
-      />
-      <label
-        htmlFor={id}
-        className="pointer-events-none absolute left-6 top-1/2 -mt-3 origin-left text-base/6 text-neutral-500 transition-all duration-200 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:font-semibold peer-focus:text-neutral-950 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75 peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-neutral-950"
-      >
-        {label}
+    <form className="inquiry" onSubmit={submit}>
+      <label>
+        Name
+        <input
+          name="name"
+          required
+          autoComplete="name"
+          maxLength={80}
+          pattern=".*\S.*"
+        />
       </label>
-    </div>
+      <label>
+        Work email
+        <input
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          maxLength={150}
+        />
+      </label>
+      <label>
+        Company <small>(optional)</small>
+        <input name="company" autoComplete="organization" maxLength={100} />
+      </label>
+      <label>
+        Phone <small>(optional)</small>
+        <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
+      </label>
+      <label>
+        Area of interest
+        <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+          <option value="">Help me decide</option>
+          {services.map((s) => (
+            <option key={s.slug} value={s.slug}>
+              {s.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Project details
+        <textarea
+          name="message"
+          required
+          maxLength={1200}
+          placeholder={
+            service?.question ?? 'Which steps take the most engineering time?'
+          }
+        />
+      </label>
+      <label>
+        Estimated budget <small>(optional)</small>
+        <select name="budget">
+          <option>Not sure yet</option>
+          <option>Under $25K</option>
+          <option>$25K – $50K</option>
+          <option>$50K – $100K</option>
+          <option>$100K – $150K</option>
+          <option>More than $150K</option>
+        </select>
+      </label>
+      <button
+        type="submit"
+        className="action orange disabled:opacity-65"
+        disabled={preview || status === 'sending'}
+      >
+        {status === 'sending' ? 'Sending…' : 'Send inquiry'}
+        <Arrow direction="out" />
+      </button>
+      {preview && (
+        <p className="mt-3 text-sm">Private preview · Sending is disabled.</p>
+      )}
+      {status === 'error' && (
+        <p role="alert" className="mt-3 text-red-700">
+          We couldn’t send your inquiry. Please try again.
+        </p>
+      )}
+    </form>
   )
 }
-
-function RadioInput({
-  label,
-  ...props
-}: React.ComponentPropsWithoutRef<'input'> & { label: string }) {
-  return (
-    <label className="flex gap-x-3">
-      <input
-        type="radio"
-        {...props}
-        className="h-6 w-6 flex-none appearance-none rounded-full border border-neutral-950/20 outline-none checked:border-[0.5rem] checked:border-neutral-950 focus-visible:ring-1 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
-      />
-      <span className="text-base/6 text-neutral-950">{label}</span>
-    </label>
-  )
-}
-
-export default ContactForm

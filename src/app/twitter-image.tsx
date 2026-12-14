@@ -27,7 +27,7 @@ export default function TwitterImage() {
       >
         <div style={{ fontSize: 32, opacity: 0.8 }}>Aboni Tech</div>
         <div style={{ marginTop: 24, fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>
-          Engineering automation that scales.
+          CAD automation for manufacturers.
         </div>
       </div>
     ),

@@ -3,12 +3,13 @@ import { type Metadata } from 'next'
 import { RootLayout } from '@/components/RootLayout'
 
 import '@/styles/tailwind.css'
+import '@/styles/site.css'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://abonitech.com'
 const siteName = 'Aboni Tech'
-const defaultTitle = 'Aboni Tech - Leading the way in engineering automation'
+const defaultTitle = 'CAD Automation for Manufacturers - Aboni Tech'
 const defaultDescription =
-  'Aboni Tech helps engineering teams automate workflows, connect departments, and deliver faster with Autodesk Inventor and Solidworks integrations.'
+  'Aboni Tech builds Autodesk Inventor and SOLIDWORKS automation, SolidCraft configurators, and AI tools that connect to CAD through MCP.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -64,7 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <html lang="en" className="h-full bg-neutral-950 text-base antialiased">
+    <html lang="en" className="h-full bg-white text-base antialiased">
       <body className="flex min-h-full flex-col">
         <script
           type="application/ld+json"

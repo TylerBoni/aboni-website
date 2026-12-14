@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 
 export async function POST(request) {
   try {
-    console.log('Request received:', request)
     const { name, email, company, phone, message, budget } =
       await request.json()
 
@@ -19,6 +18,7 @@ export async function POST(request) {
     }
 
     const payload = {
+      allowed_mentions: { parse: [] },
       content: `**New contact form submission**
 **Name:** ${name}
 **Email:** ${email}

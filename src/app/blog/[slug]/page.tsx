@@ -50,12 +50,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   return (
-    <Container as="article" className="mt-24 sm:mt-32 lg:mt-40">
+    <Container as="article" className="my-16 sm:my-24">
       <header className="mx-auto max-w-3xl">
         <time className="text-sm text-neutral-500" dateTime={post.date}>
           {formatDate(post.date)}
         </time>
-        <h1 className="mt-4 font-display text-5xl font-medium tracking-tight text-neutral-950 sm:text-6xl">
+        <h1 className="mt-4 text-4xl font-medium tracking-tight text-neutral-950 sm:text-6xl">
           {post.title}
         </h1>
       </header>
